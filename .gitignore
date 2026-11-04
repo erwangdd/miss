@@ -34,3 +34,6 @@ keystore.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 本地同步脚本（每台机器路径不同，不入库）
+sync.bat
