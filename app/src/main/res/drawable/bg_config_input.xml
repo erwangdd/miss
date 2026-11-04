@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  任务配置页所有输入框的底色，对应原版 r/i/b_.xml（@7F07006C）：
+  #FFF8F8F8 纯色 + 26dp 圆角。原版这一份 drawable 被配置页 7 个 Fragment 共用。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/config_input_bg" />
+    <corners android:radius="26dp" />
+</shape>

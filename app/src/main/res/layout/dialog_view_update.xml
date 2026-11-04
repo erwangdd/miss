@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  版本更新弹窗的自定义区域（对应原版 r/z/b8.xml，即 dialog_view_update）。
+
+  原版这个布局是用 DataBinding 写的，变量绑定了 Lvh/a 里的三个字段：
+    binding_1  ContentLoadingProgressBar  进度条，max=100
+    binding_2  AppCompatTextView          进度文字（正在下载中    当前进度：xx）
+    binding_3  MaterialButton「忽略」
+    binding_4  MaterialButton「立即更新」
+
+  本项目不用 DataBinding，改成普通 id + findViewById 手动刷新，
+  但每一个尺寸、间距、颜色都照 aapt dump xmltree 的原值搬：
+    padding / margin   都是 10dp
+    textSize           0x1202 = 18sp
+    textColor          #ffffffff
+    backgroundTint     #ff076875
+    stateListAnimator  @null（去掉按下时的水波纹缩放）
+    两个按钮 layout_weight 各 1（平分一行）
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/box_update_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- 进度条：平时不占位（原版由 DataBinding 控制可见性），开始下载才显示 -->
+        <androidx.core.widget.ContentLoadingProgressBar
+            android:id="@+id/pb_update"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:max="100"
+            android:progress="0"
+            android:visibility="gone" />
+
+        <!-- 进度文字：原版是空串时也占一行高度，这里保持一致，初始空串 -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tv_update_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text=""
+            android:textColor="@color/text_primary" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_ignore"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="10dp"
+            android:layout_weight="1"
+            android:padding="10dp"
+            android:stateListAnimator="@null"
+            android:text="忽略"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            app:backgroundTint="@color/primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_update"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="10dp"
+            android:layout_weight="1"
+            android:padding="10dp"
+            android:stateListAnimator="@null"
+            android:text="立即更新"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            app:backgroundTint="@color/primary" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</androidx.appcompat.widget.LinearLayoutCompat>

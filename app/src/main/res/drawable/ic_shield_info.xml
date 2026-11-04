@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 盾牌感叹号（原版 r/i/bp.xml）：原版矢量自带 android:tint="#FF393939"，
+     fillColor 是 ?attr/colorControlNormal(0x0106000B)。
+     改密页两个输入框的左图标就靠这个 tint 显示成深灰 #393939。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="#FF393939"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12c5.16,-1.26 9,-6.45 9,-12V5L12,1L12,1zM11,7h2v2h-2V7zM11,11h2v6h-2V11z" />
+</vector>

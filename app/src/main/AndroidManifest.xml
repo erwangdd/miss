@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 通知设置页「测试」按钮要震动 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 注册页「获取验证码」要判断当前是不�?WIFI（原�?Lbi/d#v�?-->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 常驻通知需要前台服务权�?-->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Android 13 起，通知要用户授权才会显示（含前台服务的常驻通知�?-->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 记账簿「导出分享」要�?/sdcard/Documents/记账�?csv（原�?Lbi/j#a 用公�?Documents 目录�?-->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:name=".FuYunApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/AppTheme">
+
+        <!-- 启动页：桌面上点图标后第一个打开的页�?-->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/SplashTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 登录页：整屏铺图，所以也用无标题栏主�?-->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/FullScreenTheme" />
+
+        <!-- 注册页：登录页「快速注册」进�?-->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 新增平台页：首页右上角加号进�?-->
+        <activity
+            android:name=".AddPlatformActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 接单记录页：任务页「今日接单」进�?-->
+        <activity
+            android:name=".TodayRecordActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 平台余额页：任务页「平台余额」进�?-->
+        <activity
+            android:name=".BalanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 记账簿页：任务页「记账簿」进�?-->
+        <activity
+            android:name=".BookActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 添加/修改记账页：记账簿里点「添加」或点列表第一列进�?-->
+        <activity
+            android:name=".BookAddActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 问题反馈页：任务页「问题反馈」进�?-->
+        <activity
+            android:name=".FeedbackActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 系统设置页：我的页「系统设置」进�?-->
+        <activity
+            android:name=".SystemConfigActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 修改密码页：系统设置页「修改密码」进�?-->
+        <activity
+            android:name=".ChangePwdActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".NotificationConfigActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 查看日志页：任务菜单「查看日志」进�?-->
+        <activity
+            android:name=".LoggerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 任务配置页：任务菜单「更改任务」进�?-->
+        <activity
+            android:name=".TaskConfigActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 记账簿「导出分享」用到的 FileProvider（原�?applicationId 就是 authorities�?-->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- 常驻前台服务：App 启动后一直挂着「福运盒子」通知 -->
+        <service
+            android:name=".ForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+    </application>
+
+</manifest>

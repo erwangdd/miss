@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首页：结构和属性完全对应原版 r/z/bd.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:gravity="center"
+    android:layout_gravity="center"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RelativeLayout
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_search">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/search_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginLeft="15dp"
+                    android:layout_marginRight="15dp"
+                    android:layout_toLeftOf="@+id/ic_search"
+                    android:background="@drawable/bg_search"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:hint="搜索平台首字母或名称"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:textAlignment="center"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_hint"
+                    android:textSize="16sp" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/ic_search"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_margin="4dp"
+                    android:contentDescription="搜索"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_search"
+                    android:tint="@color/text_secondary" />
+
+            </RelativeLayout>
+
+            <ImageView
+                android:id="@+id/btn_add_platform"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="添加平台"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_plus_circle"
+                android:tint="@color/white" />
+
+        </LinearLayout>
+    </androidx.appcompat.widget.Toolbar>
+
+    <!-- 有数据时显示列表；空状态时列表隐藏，下面的图和提示文字顶上 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/platform_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="10dp"
+        android:clipToPadding="false"
+        android:focusable="false"
+        android:paddingLeft="15dp"
+        android:paddingTop="15dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="15dp" />
+
+    <ImageView
+        android:id="@+id/empty_image"
+        android:layout_width="250dp"
+        android:layout_height="150dp"
+        android:layout_gravity="right"
+        android:contentDescription="添加平台引导"
+        android:scaleType="fitCenter"
+        android:src="@drawable/img_home_empty" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/empty_hint"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="推荐用首字母或拼音搜索\n搜索不到的平台请点击上方按钮添加"
+        android:textAlignment="center"
+        android:textColor="@color/text_hint"
+        android:textSize="18sp" />
+
+</LinearLayout>

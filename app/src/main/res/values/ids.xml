@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      原版 r/z/a7.xml（修改密码）两个输入框的 android:nextFocusForward 都写成
+      0x7F080246，也就是登录页的 txt_login_pwd，本页根本没有这个控件。
+      为了和原版逐属性一致，这里补一个同名 id：按下「下一项」时焦点不会跳到本页任何控件。
+    -->
+    <item name="txt_login_pwd" type="id" />
+</resources>

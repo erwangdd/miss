@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider 可共享的目录，对应原版 r/ad/b.xml（file_path）。
+     原版只需要把 /sdcard/Documents/记账簿.csv 交出去，这里给外部存储根目录即可覆盖。 -->
+<paths>
+    <external-path name="external_files" path="." />
+    <external-files-path name="app_external_files" path="." />
+</paths>

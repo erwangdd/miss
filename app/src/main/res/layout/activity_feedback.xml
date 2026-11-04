@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  反馈问题页：结构和属性对应原版 r/z/a8.xml（activity_feedback）。
+  原版用 DataBinding，这里改成普通 findViewById。
+  原版属性说明：
+    Toolbar 背景 @7F0500CA → primary；标题 22sp bold 居中；返回图标 40dp。
+    两个单行输入框用 TextInputLayout 包住，startIcon 为灰色，boxBackgroundColor=@null。
+    反馈内容用 AppCompatEditText，背景 r/i/as.xml（描边+10dp 圆角），minLines/maxLines=10，maxLength=200。
+    提交按钮 MaterialButton，高 50dp，左右下边距 20dp。
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="反馈问题"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="返回"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/white" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <!-- 反馈描述：单行，最多 20 个字 -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:boxBackgroundColor="@null"
+            app:startIconDrawable="@drawable/ic_feedback_desc"
+            app:startIconTint="#393939"
+            app:startIconTintMode="src_in">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:hint="反馈描述：平台、错误、其他"
+                android:inputType="text"
+                android:maxLength="20"
+                android:maxLines="1"
+                android:nextFocusForward="@id/et_content"
+                android:singleLine="true"
+                android:textAlignment="center"
+                android:textSize="18sp" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 联系方式：单行，最多 20 个字 -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:boxBackgroundColor="@null"
+            app:startIconDrawable="@drawable/ic_stat_bars"
+            app:startIconTint="#393939"
+            app:startIconTintMode="src_in">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_contact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:hint="联系方式（请注明QQ还是微信）"
+                android:inputType="text"
+                android:maxLength="20"
+                android:maxLines="1"
+                android:nextFocusForward="@id/et_content"
+                android:singleLine="true"
+                android:textAlignment="center"
+                android:textSize="18sp" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 反馈内容：多行，最多 200 个字 -->
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/et_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_feedback_input"
+            android:gravity="center|start|top"
+            android:hint="反馈内容，请详细描述问题。\n例如：平台错误，请说明那个平台，最新网址是什么，尽量提供一个测试账号！"
+            android:inputType="textMultiLine"
+            android:maxLength="200"
+            android:maxLines="10"
+            android:minLines="10"
+            android:padding="10dp"
+            android:textSize="18sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_submit"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_margin="20dp"
+            android:text="提交反馈"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/primary"
+            app:icon="@drawable/ic_feedback_submit"
+            app:iconGravity="textStart"
+            app:iconPadding="10dp"
+            app:iconTint="@color/white" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</androidx.appcompat.widget.LinearLayoutCompat>

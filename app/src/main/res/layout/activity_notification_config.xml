@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  通知设置页：结构和属性逐条对应原版 r/z/ac.xml（activity_notification_config）。
+  原版用 DataBinding，这里改成普通 findViewById。
+  原版属性说明：
+    根布局无背景（纯白），Toolbar 背景 @7F0500CA → #076875，标题 22sp bold 居中，
+    返回图标 40dp、左右 margin 10dp。
+    NestedScrollView 内再套一层 LinearLayoutCompat，padding 10dp。
+    第一组卡片：白底，上下 padding 10dp，每行 RelativeLayout padding 10dp + 上下 15dp，
+    行间 2px @7F05005E → #DEE0E3 分割线。
+    每行文字 16sp（drawableLeft 图标 + drawablePadding 10dp，marginLeft 10dp），颜色实测 #757575。
+    开关：SwitchCompat 高 40dp，thumbTint #018786。
+    Spinner：layout_toRightOf 标签、左右铺到父容器右边，高 40dp，文字居中。
+    播放次数输入框：150dp 宽、40dp 高、marginLeft 4dp，居中文字；右侧「次」16sp 靠右。
+    单选组：RadioGroup 水平居中（媒体音量 / 来电音量），下方 12sp primary 提示。
+    按钮组：MaterialButton 高 50dp、左右 margin 40dp、背景 primary、白字；
+    第二按钮 marginTop 4dp；下方三条 12sp 红色说明，margin 4dp。
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="通知设置"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/white"
+            app:tint="@color/white" />
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="true"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:scrollbars="none">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@color/white"
+                android:orientation="vertical"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <!-- 声音提醒 -->
+                <RelativeLayout
+                    android:id="@+id/row_sound"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="10dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center"
+                        android:text="声音提醒"
+                        android:textSize="16sp"
+                        app:drawableLeftCompat="@drawable/ic_bolt"
+                        app:drawableTint="@color/primary" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_sound"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        app:thumbTint="@color/accent" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:background="@color/divider" />
+
+                <!-- 震动提醒 -->
+                <RelativeLayout
+                    android:id="@+id/row_vibrate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="10dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center"
+                        android:text="震动提醒"
+                        android:textSize="16sp"
+                        app:drawableLeftCompat="@drawable/ic_widgets"
+                        app:drawableTint="@color/primary" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_vibrate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        app:thumbTint="@color/accent" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:background="@color/divider" />
+
+                <!-- 声音选择 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="10dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_sound_type"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center"
+                        android:text="声音选择"
+                        android:textSize="16sp"
+                        app:drawableLeftCompat="@drawable/ic_volume"
+                        app:drawableTint="@color/primary" />
+
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        android:layout_toRightOf="@id/tv_sound_type"
+                        android:spinnerMode="dropdown"
+                        android:textAlignment="center" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:background="@color/divider" />
+
+                <!-- 声音播放次数 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="10dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_sound_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center"
+                        android:text="声音播放次数"
+                        android:textSize="16sp"
+                        app:drawableLeftCompat="@drawable/ic_volume"
+                        app:drawableTint="@color/primary" />
+
+                    <androidx.appcompat.widget.AppCompatEditText
+                        android:id="@+id/et_sound_count"
+                        android:layout_width="150dp"
+                        android:layout_height="40dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="4dp"
+                        android:layout_toRightOf="@id/tv_sound_count"
+                        android:textAlignment="center"
+                        android:inputType="number"
+                        android:maxLength="3" />
+
+                    <!-- 原版同时写了 toRightOf(输入框) + alignParentRight，
+                         wrap_content 会被拉伸成 942..1020 这一段，「次」在中间 -->
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        android:layout_toRightOf="@id/et_sound_count"
+                        android:text="次"
+                        android:textAlignment="center"
+                        android:textColor="@color/text_row"
+                        android:textSize="16sp" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:background="@color/divider" />
+
+                <!-- 震动频率次数 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="10dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_vibrate_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="10dp"
+                        android:drawablePadding="10dp"
+                        android:gravity="center"
+                        android:text="震动频率次数"
+                        android:textSize="16sp"
+                        app:drawableLeftCompat="@drawable/ic_volume"
+                        app:drawableTint="@color/primary" />
+
+                    <androidx.appcompat.widget.AppCompatEditText
+                        android:id="@+id/et_vibrate_count"
+                        android:layout_width="150dp"
+                        android:layout_height="40dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginLeft="4dp"
+                        android:layout_toRightOf="@id/tv_vibrate_count"
+                        android:textAlignment="center"
+                        android:inputType="number"
+                        android:maxLength="3" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        android:layout_toRightOf="@id/et_vibrate_count"
+                        android:text="次"
+                        android:textAlignment="center"
+                        android:textColor="@color/text_row"
+                        android:textSize="16sp" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:background="@color/divider" />
+
+                <!-- 媒体音量 / 来电音量 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+                    <RadioGroup
+                        android:id="@+id/rg_volume"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatRadioButton
+                            android:id="@+id/rb_media"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="媒体音量"
+                            app:buttonTint="@color/radio_button_tint" />
+
+                        <androidx.appcompat.widget.AppCompatRadioButton
+                            android:id="@+id/rb_ring"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="40dp"
+                            android:text="来电音量"
+                            app:buttonTint="@color/radio_button_tint" />
+                    </RadioGroup>
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/rg_volume"
+                        android:text="媒体音量/来电音量设置完保存后必须重启软件才能生效"
+                        android:textAlignment="center"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp" />
+                </RelativeLayout>
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_save"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginLeft="40dp"
+                    android:layout_marginRight="40dp"
+                    android:text="保存修改"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_test"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginLeft="40dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginRight="40dp"
+                    android:text="测试震动及声音"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/primary" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:text="修改配置后必须点上方保存修改才能生效"
+                    android:textColor="@color/notice_red"
+                    android:textSize="12sp" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:text="默认声音大小是【媒体音量】（相当于刷抖音的音量大小）"
+                    android:textColor="@color/notice_red"
+                    android:textSize="12sp" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:text="如果你没有声音或者震动，请在手机设置里找到通知管理或者叫通知和状态栏，找到本软件，把里面一切与声音震动相关的选项打开"
+                    android:textColor="@color/notice_red"
+                    android:textSize="12sp" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.core.widget.NestedScrollView>
+</androidx.appcompat.widget.LinearLayoutCompat>

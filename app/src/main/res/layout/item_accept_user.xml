@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  买号一行，对应原版 r/z/bp.xml（item_accept_user）。
+  属性逐条对齐：MaterialCheckBox、textSize 15sp、textColor #018786、marginLeft 4dp、宽 match_parent。
+-->
+<com.google.android.material.checkbox.MaterialCheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_upper"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="4dp"
+    android:buttonTint="@color/radio_active"
+    android:textColor="@color/accept_user_text"
+    android:textSize="15sp" />

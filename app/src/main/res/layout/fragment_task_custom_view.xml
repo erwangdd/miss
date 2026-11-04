@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  任务配置 · 自定义控件段，对应原版 r/z/bk.xml（fragment_task_custom_view）。
+
+  原版这个布局有 20 个区块（binding_1 ~ binding_76），每个区块对应服务器下发的一个 key
+  （见 Lzh/d 的 20 个常量），executeBindings 里按 key 是否存在于 PlatformSetWhere.customViews
+  逐个 setVisibility。
+
+  本项目从原版数据库 platformsetwhere.customviewsdata 拿到 6 个平台真正下发的控件，
+  一共只用到下面 5 个，其余 15 个没有任何平台下发，属于拿不到数据的死布局，本页不建：
+
+    轻享购(397)       aliba_no_accept、withdrawal_pwd
+    新惠拾代(416)     continuous_accept、capture_packets
+    惠盟星选(353)     continuous_accept、capture_packets
+    小天鹅/小蜗牛(94) withdrawal_pwd、refund_type、capture_packets
+
+  区块顺序严格按 bk.xml 里的 binding 编号（也就是 executeBindings 里的处理顺序）：
+    binding_1/2   → aliba_no_accept      灰底 CheckBox
+    binding_3/4   → withdrawal_pwd       输入框
+    binding_46~51 → refund_type          标题 + 全部 / 平台返款 / 商返
+    binding_59~62 → continuous_accept    标题 + 是 / 否
+    binding_69/70 → capture_packets      输入框
+
+  属性逐条对齐 bk.xml：
+    灰底块：RelativeLayout，背景 #f1f1f1，40dp 高，margin 20dp / top 15dp，padding 2dp，
+            内 CheckBox 左边距 10dp、宽 match_parent
+    输入框块：RelativeLayout，50dp 高，margin 20dp / top 15dp，padding 2dp，
+            内 EditText 50dp 高、左边距 12dp、背景 #F8F8F8 + 26dp 圆角、文字居中、单行
+    单选块：LinearLayoutCompat 竖排，margin 20dp / top 15dp，padding 2dp，
+            标题 20sp bold 居中，RadioGroup 居中、上边距 4dp、左右 padding 10dp，
+            按钮之间 marginLeft 40dp（binding_46 那颗还多带左右 padding 10dp）
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- aliba_no_accept：不接 1688 / 咸鱼任务（文字由 tip 下发） -->
+    <RelativeLayout
+        android:id="@+id/custom_aliba_no_accept"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:background="@color/custom_row_bg"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cb_aliba_no_accept"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp" />
+    </RelativeLayout>
+
+    <!-- withdrawal_pwd：提现密码 -->
+    <RelativeLayout
+        android:id="@+id/custom_withdrawal_pwd"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_withdrawal_pwd"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+
+    <!-- refund_type：返款方式（全部 / 平台返款 / 商返） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/custom_refund_type"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:orientation="vertical"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tv_refund_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textColor="@color/text_row"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/group_refund_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/rb_refund_all"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/radio_button_tint"
+                android:text="全部" />
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/rb_refund_platform"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="40dp"
+                android:buttonTint="@color/radio_button_tint"
+                android:text="平台返款" />
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/rb_refund_business"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="40dp"
+                android:buttonTint="@color/radio_button_tint"
+                android:text="商返" />
+        </RadioGroup>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- continuous_accept：是否连续接单（是 / 否） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/custom_continuous_accept"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:orientation="vertical"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tv_continuous_accept"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textColor="@color/text_row"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/group_continuous_accept"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/rb_continuous_yes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/radio_button_tint"
+                android:text="是" />
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/rb_continuous_no"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="40dp"
+                android:buttonTint="@color/radio_button_tint"
+                android:text="否" />
+        </RadioGroup>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- capture_packets：接单关键字 / 接单秒数（hint 由 tip 下发） -->
+    <RelativeLayout
+        android:id="@+id/custom_capture_packets"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_capture_packets"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+
+    <!--
+      api_service_host：接单网址选择（欢乐豆 pid 412 唯一带的自定义控件）。
+      原版 bk.xml 里是 binding_19：LinearLayoutCompat 竖排、padding 2dp、margin 20/15/20，
+      里面有 20sp 加粗居中的标题（binding_20）+ 下拉框（binding_21，上边距 10dp）。
+      下拉选项来自 PlatformSetWhere#platformhosts，见 Lzh/d#M()。
+    -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/custom_api_service_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginRight="20dp"
+        android:orientation="vertical"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tv_api_service_host"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textColor="@color/primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatSpinner
+            android:id="@+id/sp_api_service_host"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textAlignment="center" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.appcompat.widget.LinearLayoutCompat>

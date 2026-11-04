@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  任务配置页，结构和属性对应原版 r/z/ai.xml（activity_task_config）。
+  原版用 DataBinding，这里改成普通 findViewById。
+
+  原版结构：
+    根 LinearLayoutCompat 竖排
+      Toolbar（binding_1）背景 #076875，navigationIcon 返回箭头，内含居中 20sp 白字标题
+      NestedScrollView
+        竖排 LinearLayoutCompat，marginBottom 40dp
+          空容器 fragment_container（id 0x7F0800E0），运行时往里 add 7 个 Fragment
+          「获取买号」MaterialButton（binding_3，默认 gone）
+          「确  认」MaterialButton（binding_4）
+  两个按钮都是 20sp 白字、match_parent、60dp 高、左右 20dp、上面 5dp、
+  背景 primary、圆角 30dp、齿轮图标在文字左边、图标白色。
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary"
+        app:navigationIcon="@drawable/ic_chevron_left"
+        app:navigationIconTint="@color/white">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:singleLine="true"
+            android:textColor="@color/white"
+            android:textSize="20sp" />
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="40dp"
+            android:nestedScrollingEnabled="true"
+            android:orientation="vertical"
+            android:scrollbars="none">
+
+            <!-- 7 个 Fragment 在运行时 add 到这里，对应原版 id/fragment_container -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/fragment_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_get_account"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginRight="20dp"
+                android:text="获取买号"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:visibility="gone"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="30dp"
+                app:icon="@drawable/ic_gear"
+                app:iconGravity="textStart"
+                app:iconTint="@color/white" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_confirm"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginRight="20dp"
+                android:text="确  认"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="30dp"
+                app:icon="@drawable/ic_gear"
+                app:iconGravity="textStart"
+                app:iconTint="@color/white" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.core.widget.NestedScrollView>
+</androidx.appcompat.widget.LinearLayoutCompat>

@@ -1,0 +1,51 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.dox.dxo'
+    compileSdkVersion project.ext.compileSdkVersion
+    buildToolsVersion project.ext.buildToolsVersion
+    defaultConfig {
+        applicationId "com.dox.dxo"
+        minSdkVersion project.ext.minSdkVersion
+        targetSdkVersion project.ext.targetSdkVersion
+        // 与原版当前版本对齐：真机 versionCode=3810 / versionName=2.0.210，
+        // 线上 update.json 的 version=3812。这里取 3812，
+        // 版本检测 UpdateChecker#hasNewVersion（bean.version > local）就不会再弹更新框。
+        versionCode 3812
+        versionName "2.0.210"
+        multiDexEnabled true
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    lintOptions {
+        abortOnError false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.3.1'
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'com.google.android.material:material:1.4.0'
+
+    // 原版用 okhttp3 3.12.x：n4.i1 的 native 方法签名里直接出现
+    // okhttp3.RequestBody / okhttp3.Interceptor$Chain，版本必须兼容 3.x。
+    implementation 'com.squareup.okhttp3:okhttp:3.12.11'
+    implementation 'com.squareup.okio:okio:1.15.0'
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 声音选择下拉框「收起时」显示的条目：对应原版 r/z/da.xml（18dp 字号、主色、居中） -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:maxLines="1"
+    android:textColor="@color/primary"
+    android:textSize="18dp" />

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  卡密充值弹窗：结构和属性对应原版 r/z/b5.xml（dialog_view_card）。
+  原版属性说明：
+    根 LinearLayoutCompat 竖向，padding 10dp。
+    输入框 AppCompatEditText：16sp，单行，居中，hint「请输入卡密信息」。
+    按钮 MaterialButton：18sp，白字，背景 primary，四周 10dp 边距，padding 10dp，
+    去掉按下时的默认抬升动画（stateListAnimator=@null）；文字含制表符，由代码设置。
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/et_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="请输入卡密信息"
+        android:inputType="text"
+        android:lines="1"
+        android:singleLine="true"
+        android:textAlignment="center"
+        android:textSize="16sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_recharge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginRight="10dp"
+        android:padding="10dp"
+        android:stateListAnimator="@null"
+        android:textColor="@color/white"
+        android:textSize="18sp"
+        app:backgroundTint="@color/primary" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

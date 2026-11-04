@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首页平台格子：完全对应原版 r/z/bo.xml（item_home_platform） -->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:orientation="vertical"
+    android:padding="2dp">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp">
+
+        <ImageView
+            android:id="@+id/platform_icon"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_centerInParent="true"
+            android:contentDescription="平台图标"
+            android:src="@drawable/img_avatar" />
+
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/platform_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="隔壁王叔叔"
+        android:textColor="#FF5F5C5C"
+        android:textStyle="bold" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  任务配置 · 登录账号段，对应原版 r/z/bm.xml（fragment_task_user）。
+  属性逐条对齐：
+    每个输入框外层 RelativeLayout：高 50dp、左右 20dp、上面 20dp、padding 2dp
+    输入框本身：高 50dp、左边距 12dp、背景 #F8F8F8 + 26dp 圆角、文字居中、单行
+    行顺序：用户名 → 密码(+「选择照片」按钮) → 验证码(+图片) → IMEI → 机器码 → 权限码
+  可见性由 TaskSetWhere 的 uploadPic / captcha / showImei / showDeviceId / showToken 控制，
+  默认只有用户名和密码可见。
+-->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 用户名 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp">
+
+        <EditText
+            android:id="@+id/et_username"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:hint="请输入登录用户名"
+            android:inputType="textEmailAddress"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+
+    <!-- 密码 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp">
+
+        <EditText
+            android:id="@+id/et_password"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:hint="请输入密码"
+            android:inputType="textEmailAddress"
+            android:lines="1"
+            android:singleLine="true" />
+
+        <Button
+            android:id="@+id/btn_photo"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentRight="true"
+            android:text="选择照片"
+            android:visibility="gone" />
+    </RelativeLayout>
+
+    <!-- 验证码 + 图片，对应原版 binding_4 -->
+    <RelativeLayout
+        android:id="@+id/layout_captcha"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <RelativeLayout
+            android:id="@+id/layout_captcha_input"
+            android:layout_width="160dp"
+            android:layout_height="50dp">
+
+            <EditText
+                android:id="@+id/et_captcha"
+                android:layout_width="150dp"
+                android:layout_height="50dp"
+                android:layout_marginLeft="12dp"
+                android:background="@drawable/bg_config_input"
+                android:gravity="center"
+                android:hint="请输入验证码"
+                android:lines="1"
+                android:singleLine="true" />
+        </RelativeLayout>
+
+        <ImageView
+            android:id="@+id/iv_captcha"
+            android:layout_width="150dp"
+            android:layout_height="50dp"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="23dp"
+            android:layout_toRightOf="@id/layout_captcha_input"
+            android:scaleType="fitXY" />
+    </RelativeLayout>
+
+    <!-- IMEI -->
+    <RelativeLayout
+        android:id="@+id/layout_imei"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_imei"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:hint="请输入做单手机IMEI（不输入随机生成）"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+
+    <!-- 机器码 -->
+    <RelativeLayout
+        android:id="@+id/layout_device_id"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_device_id"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:hint="请输入做单手机机器码"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+
+    <!-- 权限码（Token） -->
+    <RelativeLayout
+        android:id="@+id/layout_token"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:padding="2dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_token"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="12dp"
+            android:background="@drawable/bg_config_input"
+            android:gravity="center"
+            android:hint="请输入权限码（TOKEN）"
+            android:lines="1"
+            android:singleLine="true" />
+    </RelativeLayout>
+</androidx.appcompat.widget.LinearLayoutCompat>

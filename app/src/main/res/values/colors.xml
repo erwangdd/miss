@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主色：取自目标 App 的标题栏 -->
+    <color name="primary">#076875</color>
+    <color name="primary_dark">#05545E</color>
+    <!-- 强调色：按钮、金额 -->
+    <color name="accent">#018786</color>
+    <color name="accent_light">#E0F2F1</color>
+
+    <color name="page_bg">#F2F4F5</color>
+    <color name="divider">#DEE0E3</color>
+    <!-- 原版 0x7F05005E：任务列表第二行（运行日志）的背景 -->
+    <color name="task_log_back">#DEE0E3</color>
+    <!-- 原版 Li4/h 里状态颜色 -->
+    <color name="task_state_back_run">#018786</color>
+    <color name="task_state_text_stop">#393939</color>
+    <color name="task_state_text_error">#FF0000</color>
+    <!-- 原版 0x7F0500CD：系统设置里「会删除任务配置 不要忘记备份」的红色提醒 -->
+    <color name="warning_red">#F44444</color>
+    <!-- 原版 0x7F0500CC：通知设置页按钮下面三条说明用的纯红 -->
+    <color name="notice_red">#FF0000</color>
+    <!-- 原版 0x7F0500DA：单选按钮选中色 -->
+    <color name="radio_active">#03DAC5</color>
+    <!-- 原版 0x7F05005F：单选按钮未选中圈的颜色 -->
+    <color name="radio_inactive">#757575</color>
+    <!-- 原版 0x7F0500CB 附近的灰：系统设置页每一行的主文字（实测取值 #757575） -->
+    <color name="text_row">#757575</color>
+    <color name="white">#FFFFFF</color>
+
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#AFB1B3</color>
+    <color name="text_hint">#C1C2C5</color>
+    <color name="text_label">#8E9091</color>
+
+    <color name="search_bg">#F8F8F8</color>
+    <color name="chat_bar_bg">#E9E9E9</color>
+
+    <!-- 任务配置页 -->
+    <!-- 原版 PlatformSetWhere#getView() 里的输入框底色 #FFF8F8F8 + 26dp 圆角（r/i/b_.xml） -->
+    <color name="config_input_bg">#F8F8F8</color>
+    <!-- 原版 0x7F050062：custom_views 第一行灰底 -->
+    <color name="custom_row_bg">#F1F1F1</color>
+    <!-- 原版 0x7F0500C7：「内置频率 无需设置」的浅蓝字 -->
+    <color name="builtin_frequency">#6FA2CA</color>
+    <!-- 原版 0x7F0500DB：买号 CheckBox 的文字色 -->
+    <color name="accept_user_text">#018786</color>
+
+    <!-- 登录页原版配色：竖条 / 链接蓝，按钮描边浅蓝 -->
+    <color name="login_blue">#34A1D1</color>
+    <color name="login_blue_light">#72C1E4</color>
+    <color name="splash_bg">#FFD267</color>
+</resources>

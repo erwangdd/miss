@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 任务弹窗底色：对应原版 r/i/aq.xml
+     #DEE0E3 实心 + 15dp 圆角（原版外面套了一层 <selector>，只有一个 item，效果一样） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/task_log_back" />
+    <corners android:radius="15dp" />
+</shape>
