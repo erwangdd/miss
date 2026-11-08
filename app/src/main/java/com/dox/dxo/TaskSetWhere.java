@@ -108,6 +108,21 @@ public class TaskSetWhere {
         return "open".equalsIgnoreCase(runLog);
     }
 
+    /**
+     * 原版 PlatformSetWhere#dataconfig：服务器下发的键值对，h4/h#F(key, def) 就是查它。
+     * 本项目按标题写死 6 个平台的原文；表里没有的平台返回 def。
+     */
+    public final java.util.Map<String, String> dataConfig = new java.util.LinkedHashMap<>();
+
+    /** 对应 F(key, def)：没有该键返回 def */
+    public String getData(String key, String def) {
+        if (key == null) {
+            return def;
+        }
+        String value = dataConfig.get(key);
+        return value == null ? def : value;
+    }
+
     /** 原版 getView() 的实现就是 split(",") */
     public String[] getView() {
         return view.split(",");
@@ -298,6 +313,8 @@ public class TaskSetWhere {
             where.custom(KEY_API_SERVICE_HOST, "接单网址选择");
             where.platformHosts =
                     "http://qq.mk1688.top,http://tth.mk1688.top,http://uu.mk1688.top,http://154.201.65.138";
+            // 原版 platformsetwhere.dataconfig 原文只有 dnsType，其余键都走 F() 的默认值
+            where.dataConfig.put("dnsType", "call");
         } else if ("小天鹅/小蜗牛".equals(title)) {
             // pid 94：三个自定义控件，顺序按 bk.xml 布局顺序 → 提现密码、返款方式、接单秒数
             where.view = "user,content,accept_user,custom_views,frequency,brokerage";

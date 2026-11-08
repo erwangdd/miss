@@ -123,14 +123,7 @@ public class TaskFragment extends Fragment {
         root.findViewById(R.id.btn_feedback).setOnClickListener(v ->
                 startActivity(new android.content.Intent(requireContext(), FeedbackActivity.class)));
 
-        // 防掉后台 → 原版 ih/q#k() 打开 TutorialListActivity（教程列表页，属于死代码不复刻）
-        // 这里改成提示当前常驻服务状态，让用户知道后台保活是开着的
-        root.findViewById(R.id.btn_keep_alive).setOnClickListener(v ->
-                Toast.makeText(getContext(),
-                        isForegroundServiceRunning()
-                                ? "后台保活已开启，请不要清理内存，否则会退出"
-                                : "后台保活未开启",
-                        Toast.LENGTH_SHORT).show());
+        // 防掉后台入口已按需求整体移除（原版 ih/q#k() 打开 TutorialListActivity，属于死代码）
 
         updateCheckAll();
         return root;
@@ -1015,30 +1008,6 @@ public class TaskFragment extends Fragment {
         }
         view.setOnClickListener(v ->
                 Toast.makeText(getContext(), text + "（后续接入）", Toast.LENGTH_SHORT).show());
-    }
-
-    /** 判断常驻服务是否在跑，对应原版 App#b 里那段 ActivityManager.getRunningServices 的写法。 */
-    private boolean isForegroundServiceRunning() {
-        try {
-            android.app.ActivityManager manager = (android.app.ActivityManager)
-                    requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
-            if (manager == null) {
-                return false;
-            }
-            java.util.List<android.app.ActivityManager.RunningServiceInfo> list =
-                    manager.getRunningServices(Integer.MAX_VALUE);
-            if (list == null) {
-                return false;
-            }
-            for (android.app.ActivityManager.RunningServiceInfo info : list) {
-                if (ForegroundService.class.getName().equals(info.service.getClassName())) {
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return false;
     }
 
     /**

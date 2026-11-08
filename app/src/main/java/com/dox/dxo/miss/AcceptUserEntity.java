@@ -31,6 +31,11 @@ public class AcceptUserEntity {
     /** 对应原版 zh/g 的「这个买号本次是否被标记失效」 */
     boolean invalid;
 
+    /** 对应原版 q()：配置页是否勾选，默认勾选 */
+    boolean checked = true;
+    /** 对应原版 o()：买号是否有效（构造时第三参 true 写的就是它） */
+    boolean enabled = true;
+
     private final Map<String, Object> extras = new HashMap<>();
 
     AcceptUserEntity() {

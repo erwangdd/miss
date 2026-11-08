@@ -95,7 +95,7 @@
 
         </LinearLayout>
 
-        <!-- 第二行：5 个快捷功能按钮（原版 ly_extend_view，右上「全屏」按钮控制显隐） -->
+        <!-- 第二行：4 个快捷功能按钮（原版 ly_extend_view，右上「全屏」按钮控制显隐） -->
         <LinearLayout
             android:id="@+id/ly_extend_view"
             android:layout_width="match_parent"
@@ -155,25 +155,6 @@
                 android:textStyle="bold"
                 app:backgroundTint="@color/primary"
                 app:icon="@drawable/ic_widgets"
-                app:iconGravity="top"
-                app:iconSize="25dp"
-                app:iconTint="@color/white" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_keep_alive"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="0dp"
-                android:layout_weight="1"
-                android:paddingLeft="0dp"
-                android:paddingRight="0dp"
-                android:stateListAnimator="@null"
-                android:text="防掉后台"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/primary"
-                app:icon="@drawable/ic_feedback2"
                 app:iconGravity="top"
                 app:iconSize="25dp"
                 app:iconTint="@color/white" />

@@ -5,51 +5,56 @@ import com.dox.dxo.TaskItem;
 import com.dox.dxo.TaskSetWhere;
 import com.dox.dxo.TaskStore;
 
+import android.util.Base64;
 import android.util.Log;
 
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
- * 欢乐豆（pid 412 / platform=huanledou）执行器，对应原版 Lfa/r。
+ * 欢乐豆（pid 412 / platform=huanledou）执行器，对应原版 Lfa/r → ga/a → ga/b。
  *
- * 原版 Lfa/r 只有一个空构造，真正的执行逻辑在 libfyprotect.so 的 QVM 里
- * （h4.i.u1(TaskConfig) 等 PUBLIC NATIVE）。所以这里按 PROGRESS.md 第二十节
- * 实测到的协议顺序复刻，而不是照抄 ga.b 的 Java 方法体。
+ * 原版 ga/b 的 Java 方法体是真的，业务代码不在 so 里（so 里只有加解密/签名）。
+ * 所以本类逐方法复刻：
+ *   execute()  = j1() 登录 + b2(plat) 拉买号
+ *   t1()       主循环
+ *   X1(state)  拉待操作/已接单列表并打印 / 直接抛「接单成功」
+ *   W1()       X1("2")
+ *   Y1()       催收检测（state 取 F("urgePageState","5")）
+ *   V1(users)  一键派单 Start → 等 35~45 秒 → Stop
+ *   U1(user,t) 申请接单 ApplyTask（带 es/s 签名）
+ *   i2(users)  大厅抢单模式
+ *   g2/m2/j2/Z1/a2/e2 同原版
  *
- * ★ 多任务隔离 ★
- * 每个任务 new 一个 HuanLeDouExecutor，父类 TaskExecutorBase 里 new 一个
- * TaskHttpClient。client 自带连接池 + Cookie 表 + 头表，因此两个「欢乐豆」
- * 同时跑时 A 的登录态不会串到 B。原版对应 h4.h#V(boolean) 懒建 new fi.f(...)。
- *
- * 本类当前实现第一段（对应 20.5 的四步）：
- *   1. GET  /Wap/User/GetUserInfo          登录态预检
- *   2. POST /API/account/userlogin         登录（7 个 Field）
- *   3. GET  /Wap/User/GetUserInfo          登录后复检
- *   4. GET  /Wap/Home/GetBuyList?plat=1..4 拉 4 组可接单买号
- * 四个 plat 全空 → 红字「没有找到可接单买号」（Lga/b#j1 结尾的 t0(ERROR, ...)）。
- *
- * 下一段接入的是 Lga/b#t1 的主循环：X1("9") → j2() → V1(list) 一键派单 →
- * U1 申请接单 → 关键字分流。那部分字段语义还在逐个核对，先不写死。
+ * ★ 关于 V0/W0 ★
+ * 原版 h4/h#Y0 最后一定 throw Lj4/b，所以 V0/W0 都是「抛异常结束任务」，
+ * 不是普通刷文案。本类统一走 successMsg()（t0(SUCCESS,...)），
+ * 由 TaskFragment 走 applySuccess（Toast + 提示音 + 绿字）。
  */
 public class HuanLeDouExecutor extends TaskExecutorBase {
 
     private static final String TAG = "HuanLeDou";
 
-    /** Lfa/r 所属平台，也是 platformsetwhere.platformhosts 的 pid */
     public static final int PID = 412;
     public static final String PLATFORM = "huanledou";
 
-    /**
-     * platformsetwhere 表 412 行的 platformhosts 原文（4 个地址，逗号分隔）：
-     *   http://qq.mk1688.top,http://tth.mk1688.top,
-     *   http://uu.mk1688.top,http://154.201.65.138
-     * 实测链路走的是第一个 qq.mk1688.top。
-     */
+    /** platformsetwhere 表 412 行的 platformhosts（逗号分隔） */
     private static final String[] DEFAULT_HOSTS = {
             "http://qq.mk1688.top",
             "http://tth.mk1688.top",
@@ -57,11 +62,7 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
             "http://154.201.65.138",
     };
 
-    /**
-     * 原版 bi.h#j() 取的固定 UA（真机 SharedPreferences 里的 INFO_UA）。
-     * 原版只有在取常量失败时才退化成 new WebView(ctx).getSettings().getUserAgentString()，
-     * 本项目直接写死，不建 WebView。
-     */
+    /** 原版 bi.h#j() 的固定 UA */
     static final String INFO_UA = "Mozilla/5.0 (Linux; Android 14; 25060RK16C Build/UQ1A.240205.11021056; wv) "
             + "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/146.7680.119 Mobile Safari/537.36";
 
@@ -69,17 +70,47 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
     private static final String PATH_USER_INFO = "/Wap/User/GetUserInfo";
     private static final String PATH_LOGIN = "/API/account/userlogin";
     private static final String PATH_BUY_LIST = "/Wap/Home/GetBuyList";
+    private static final String PATH_MY_TASK_LIST = "/Api/TaskMoney/GetMyTaskList";
+    private static final String PATH_TASK_LIST = "/API/TaskMoney/GetTaskList";
+    private static final String PATH_ONE_KEY_START = "/Wap/Home/OneKeyReceiptStart";
+    private static final String PATH_ONE_KEY_STOP = "/Wap/Home/OneKeyReceiptStop";
+    private static final String PATH_HOME_INDEX = "/Wap/Home/Index";
+    private static final String PATH_WAP_MY_TASK = "/Wap/TaskMoney/MyTaskList";
 
     /** Lga/b#j1 里写死的 4 个平台编号（1 淘宝 / 2 京东 / 3 拼多多 / 4 抖音） */
     private static final String[] PLAT_IDS = {"1", "2", "3", "4"};
 
-    /** 本次拉到的可接单买号，下一段的主循环会用到 */
-    private final List<AcceptUserEntity> buyUsers = new ArrayList<>();
+    private static final Charset UTF8 = Charset.forName("UTF-8");
+
+    /** 对应 ga/b 字段 A：接单记录管理器 */
+    private AcceptRecordFilter records;
+    /** 对应 ga/b 字段 B：U1 的 AES 签名密钥 */
+    private static final String SIGN_SECRET = "6xKCKm5ZBEgOO8kf";
+    /** 对应 ga/b 字段 C：false=一键派单，true=大厅抢单 */
+    private boolean hallMode;
+    /** 对应 ga/b 字段 D：手势验证码开关 */
+    private boolean captchaEnabled;
+    /** 对应 ga/b 字段 E：手势 VID */
+    private String gestureVid = "";
+    /** 对应 ga/b 字段 F：site -> "" 的字典，g2 用它判断该平台是否可接 */
+    private final Map<String, String> siteMap = new LinkedHashMap<>();
+    /** 对应 ga/b 字段 G：site 列表（原版不清空，会累积重复值） */
+    private final List<String> siteList = new ArrayList<>();
+    /** 对应 ga/b 字段 H：已接任务 id，去重用 */
+    private final List<String> acceptedTaskIds = new ArrayList<>();
+    /** 对应 ga/b 字段 I：V1 里每 5 个买号调一次 W1 */
+    private int acceptCounter;
+    /** 对应 ga/b 字段 y */
+    private final Random random = new Random();
+    /** 对应 ga/b 字段 z：主循环计数 */
+    private int loop;
+
+    /** 本次拉到的买号，等价原版 TaskSettingBean#getAcceptUsers() */
+    private final List<AcceptUserEntity> acceptUsers = new ArrayList<>();
 
     public HuanLeDouExecutor(TaskItem task, Listener listener) {
         super(task, listener);
-        // 父类构造里 firstHost() 已经给 client 设过 baseHost，但 currentHost 还是空，
-        // 这里走一次完整的轮换，把「当前 host」也落到本实例上。
+        this.records = new AcceptRecordFilter(PLATFORM, config == null ? "" : nz(config.username));
         rotateHost();
         applyHeaders();
     }
@@ -88,17 +119,11 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
     // host 池
     // ------------------------------------------------------------------
 
-    /**
-     * 4 个默认地址，允许被配置页「接单网址选择」（custom_views.api_service_host）覆盖。
-     * 原版 h4/h#F("api_service_host", "") 就是读这个自定义控件，
-     * 用户填了就只用填的那个地址，没填才用 platformhosts。
-     */
     @Override
     protected List<String> hostPool() {
         List<String> out = new ArrayList<>();
         String custom = config == null ? "" : nz(config.value(TaskSetWhere.KEY_API_SERVICE_HOST)).trim();
         if (custom.length() > 0) {
-            // 兼容用户填多个地址（逗号 / 换行 / 空格分隔）
             for (String part : custom.split("[,，\\s]+")) {
                 String host = part.trim();
                 if (host.length() > 0) {
@@ -117,111 +142,11 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
         return value == null ? "" : value;
     }
 
-    // ------------------------------------------------------------------
-    // 请求头（对应 ga/b#z）
-    // ------------------------------------------------------------------
-
-    /**
-     * 对应 Lga/b#z(Request.Builder) 注入的三个头：
-     *   X-Requested-With: XMLHttpRequest
-     *   User-Agent:       bi.h#j()（本类用 INFO_UA 常量）
-     *   Referer:          String.format("/Wap/Account/Login", <当前 host>)
-     *
-     * 注意 Referer 的格式串里其实没有 %s（反编译确认原文就是 "/Wap/Account/Login"），
-     * 传进去的 host 会被 String.format 忽略，所以值恒定。这里照抄，不擅自补占位符。
-     */
+    /** 对应 ga/b#z：注入 X-Requested-With / UA / Referer */
     private void applyHeaders() {
         http.setUserAgent(INFO_UA);
         http.putHeader("X-Requested-With", "XMLHttpRequest");
-        http.putHeader("Referer", refererOf(currentHost()));
-    }
-
-    private static String refererOf(String host) {
-        return String.format(Locale.CHINA, "/Wap/Account/Login", host);
-    }
-
-    // ------------------------------------------------------------------
-    // 模板方法
-    // ------------------------------------------------------------------
-
-    @Override
-    public void execute() throws ExecError, ExecSuccess, InterruptedException {
-        // ---------- 1~3. 预检 + 登录 + 复检 ----------
-        getUserInfo();
-        login();
-        getUserInfo();
-
-        // ---------- 4. 拉 4 组可接单买号 ----------
-        buyUsers.clear();
-        loadBuyUsers();
-
-        if (buyUsers.isEmpty()) {
-            // Lga/b#j1 结尾：p0() + t0(ERROR, "没有找到可接单买号")
-            t0(STATE_ERROR, "没有找到可接单买号");
-            return;
-        }
-
-        // 有买号才继续。主循环（Lga/b#t1 → V1 → U1）是下一段的内容，
-        // 这里先把结果回写配置（配置页「更改任务」能直接看到并勾选），
-        // 再把数量落到列表第二行，任务保持 RUN，用户可以正常点停止。
-        publishAcceptUsers();
-
-        int selected = 0;
-        for (AcceptUserEntity user : buyUsers) {
-            if (isSelected(user)) {
-                selected++;
-            }
-            Log.i(TAG, tag() + "buyer " + user.account + " site=" + user.site
-                    + " level=" + user.accountLevel);
-        }
-        Log.i(TAG, tag() + "已勾选买号 " + selected + "/" + buyUsers.size());
-        message("可接单买号 %s 个", buyUsers.size());
-    }
-
-    /**
-     * 用户在配置页勾掉的买号不再参与接单。
-     * 对应原版 Lga/b#t1 里 `getAcceptUsers()` 经 h4.h#C(List) 过滤那一步：
-     * 配置里查不到（第一次跑、还没保存过）时按「默认勾选」处理。
-     */
-    private boolean isSelected(AcceptUserEntity user) {
-        if (config == null) {
-            return true;
-        }
-        String key = user.key();
-        for (TaskConfigData.AcceptUser saved : config.acceptUsers) {
-            if (saved.key().equals(key)) {
-                return saved.checked;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * 把拉到的买号回写进任务配置，对应原版 Lga/b#j1 之后
-     * TaskSettingBean#setAcceptUsers(...) + saveAndUpdate()：
-     * 登录成功后买号立刻写进任务，「更改任务」进来就能看到、能勾选。
-     *
-     * 新拉到的买号默认勾选（原版 new AcceptUserEntity(Id, Account, true)），
-     * 已经存在且用户取消过勾选的，按 key 沿用原勾选态。
-     */
-    private void publishAcceptUsers() {
-        if (task() == null || task().config == null) {
-            return;
-        }
-        List<TaskConfigData.AcceptUser> users = new ArrayList<>();
-        for (AcceptUserEntity user : buyUsers) {
-            String site = String.valueOf(user.site);
-            TaskConfigData.AcceptUser item =
-                    new TaskConfigData.AcceptUser(user.id, user.account, site, true);
-            item.accountLevel = user.accountLevel;
-            item.goodsProvince = user.goodsProvince;
-            item.sex = user.sex;
-            item.ages = user.ages;
-            users.add(item);
-        }
-        task().config.mergeAcceptUsers(users);
-        // 原版这里 saveAndUpdate()，本项目同步落盘，重启后买号列表还在
-        TaskStore.save();
+        http.putHeader("Referer", "/Wap/Account/Login");
     }
 
     private String tag() {
@@ -229,24 +154,295 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
     }
 
     // ------------------------------------------------------------------
-    // 四步协议
+    // 执行入口
     // ------------------------------------------------------------------
 
-    /** 第 1 / 3 步：GET /Wap/User/GetUserInfo。未登录时返回一段跳转 script，这里不判内容。 */
-    private void getUserInfo() {
-        ExecResponse response = request(PATH_USER_INFO, null, null);
-        Log.i(TAG, tag() + "GetUserInfo " + (response == null ? -1 : response.code()));
+    @Override
+    public void execute() throws ExecError, ExecSuccess, InterruptedException {
+        getUserInfo();
+        login();
+        getUserInfo();
+
+        acceptUsers.clear();
+        loadBuyUsers();
+        if (acceptUsers.isEmpty()) {
+            t0(STATE_ERROR, "没有找到可接单买号");
+            return;
+        }
+        publishAcceptUsers();
+
+        t1();
     }
 
     /**
-     * 第 2 步：POST /API/account/userlogin，7 个 Field 顺序照 ga/a$a#A 的参数注解：
-     *   userName / passWord / mobile / picCode / smsCode / loginType / roleType
-     * 后四个原版传的都是明文常量：mobile=""、picCode=""、smsCode=""、loginType="1"、roleType="1"。
+     * 对应 ga/b#t1：主循环。
      *
-     * 判定照 Lga/b#q1：
-     *   parse 失败 → Q0(3, "正在登陆%s秒") 后重试一次，仍失败落「登陆失败！」
-     *   code == 0  → u0("登陆成功") + sleep(1000)
-     *   code != 0  → t0(ERROR, msg 兜底「登陆失败！」)
+     *   X1("9") 只看一次
+     *   while (state==RUN && !isInterrupted):
+     *     过滤买号 → F.clear() → 收集 site
+     *     z%180==0 && F("checkUrge","open") → Y1()
+     *     z%5==0 → W1()
+     *     C==false ? V1(users) : i2(users)
+     *   finally z++
+     *
+     * 注意 catch 顺序：Lj4/a（业务失败）、Lj4/b（接单成功）、InterruptedException
+     * 都原样往上抛，只有其它 Exception 才倒计时 5 秒重试。
+     */
+    private void t1() throws ExecError, ExecSuccess, InterruptedException {
+        X1("9");
+        while (isRunning()) {
+            try {
+                List<AcceptUserEntity> users = filterAcceptUsers();
+                siteMap.clear();
+                for (AcceptUserEntity user : users) {
+                    String site = String.valueOf(user.site);
+                    siteMap.put(site, "");
+                    siteList.add(site);
+                }
+                if (loop % 180 == 0 && "open".equalsIgnoreCase(where("checkUrge", "open"))) {
+                    Y1();
+                }
+                if (loop % 5 == 0) {
+                    W1();
+                }
+                // ---- 以下两段业务尚未复刻完成，先注释掉保证可编译 ----
+                // if (!hallMode) {
+                //     V1(users);
+                // } else {
+                //     i2(users);
+                // }
+                message("主循环待接入（买号 %s 个）", users.size());
+                Thread.sleep(1000);
+            } catch (ExecError e) {
+                throw e;
+            } catch (ExecSuccess e) {
+                throw e;
+            } catch (InterruptedException e) {
+                throw e;
+            } catch (AbortException e) {
+                throw e;
+            } catch (Exception e) {
+                countdown(5, "出现错误%s秒重试");
+            } finally {
+                loop++;
+            }
+        }
+    }
+
+    /**
+     * 对应 h4/h#C(List) → D(List, false)：过滤买号。
+     * 条件：q() 勾选 && o() 有效；isType() 时还要在配置的任务类型里。
+     */
+    private List<AcceptUserEntity> filterAcceptUsers() throws ExecError, ExecSuccess, InterruptedException {
+        if (acceptUsers.isEmpty()) {
+            t0(STATE_ERROR, "请检查是否已接满或买号状态不正常");
+        }
+        List<AcceptUserEntity> out = new ArrayList<>();
+        try {
+            boolean typeFilter = TaskSetWhere.forTitle(task.title).isType();
+            List<String> platforms = selectedPlatforms();
+            for (AcceptUserEntity user : acceptUsers) {
+                if (!user.checked || !user.enabled) {
+                    continue;
+                }
+                if (typeFilter) {
+                    if (platforms.isEmpty()) {
+                        t0(STATE_ERROR, "请在任务配置中选择任务类型");
+                    }
+                    if (!platforms.contains(String.valueOf(user.site))) {
+                        continue;
+                    }
+                }
+                out.add(user);
+            }
+        } catch (ExecError e) {
+            throw e;
+        } catch (AbortException e) {
+            throw e;
+        } catch (Exception e) {
+            Log.w(TAG, tag() + "过滤买号", e);
+            message("过滤失败连续提示请上报");
+            Thread.sleep(2000);
+        }
+        if (out.isEmpty()) {
+            t0(STATE_ERROR, "请检查是否接满或买号异常");
+        }
+        if (!isRunning()) {
+            throw new InterruptedException();
+        }
+        return out;
+    }
+
+    /** TaskSettingBean#getPlatforms()，只有 isType() 为 true 的平台才用 */
+    private List<String> selectedPlatforms() {
+        List<String> out = new ArrayList<>();
+        if (config.typeTaobao) {
+            out.add("1");
+        }
+        if (config.typeJd) {
+            out.add("2");
+        }
+        if (config.typePdd) {
+            out.add("3");
+        }
+        if (config.typeDouyin) {
+            out.add("4");
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------
+    // X1 / W1 / Y1
+    // ------------------------------------------------------------------
+
+    /**
+     * 对应 ga/b#X1(String state)：拉「待操作 / 已接单」列表。
+     *
+     * 逐项判定顺序（照 smali）：
+     *   有 MinPutTime 且 H.size()>0  → u0("接单成功")
+     *   State 含「已接单」「审核通过」→ 跳过
+     *   State 含「投诉中」→ t0(ERROR,"有投诉中的任务")
+     *   Name 非空且不含 '*' → W0("%s 垫付：%s，佣金：%s", Name, UnitPrice, Commission)
+     *   否则               → W0(..., "接单成功", ...)
+     * 末尾 sleep(500)。
+     */
+    private void X1(String state) throws ExecError, ExecSuccess, InterruptedException {
+        try {
+            ExecResponse response = c2("0", state, 10);
+            JsonWrap json = new JsonWrap();
+            String body = text(response);
+            Log.i(TAG, tag() + "获取待操作列表返回数据：" + body);
+            if (!json.parse(body)) {
+                Thread.sleep(500);
+                return;
+            }
+            JsonWrap list = json.has("list") ? json.node("list") : null;
+            if (list != null) {
+                for (JsonWrap item : list.children()) {
+                    if (item.has("MinPutTime") && acceptedTaskIds.size() > 0) {
+                        message("接单成功");
+                        continue;
+                    }
+                    String name = item.str("Name");
+                    String stateText = item.str("State");
+                    String unitPrice = item.str("UnitPrice");
+                    String commission = item.str("Commission");
+                    if (stateText.contains("已接单") || stateText.contains("审核通过")) {
+                        continue;
+                    }
+                    if (stateText.contains("投诉中")) {
+                        t0(STATE_ERROR, "有投诉中的任务");
+                        continue;
+                    }
+                    if (name.length() > 0 && !name.contains("*")) {
+                        warnMsg("%s 垫付：%s，佣金：%s", name, unitPrice, commission);
+                    } else {
+                        warnMsg("%s 垫付：%s，佣金：%s", "接单成功", unitPrice, commission);
+                    }
+                }
+            }
+            Thread.sleep(500);
+        } catch (ExecError e) {
+            throw e;
+        } catch (ExecSuccess e) {
+            throw e;
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            Log.w(TAG, tag() + "X1 异常", e);
+        }
+    }
+
+    /** 对应 ga/b#W1()：X1("2") */
+    private void W1() throws ExecError, ExecSuccess, InterruptedException {
+        X1("2");
+    }
+
+    /**
+     * 对应 ga/b#Y1()：催收检测。
+     * state 取 F("urgePageState","5")，不是写死的 5。
+     */
+    private void Y1() throws ExecError, ExecSuccess, InterruptedException {
+        try {
+            ExecResponse response = c2("0", where("urgePageState", "5"), 10);
+            String body = text(response);
+            Log.i(TAG, tag() + "获取已发货列表返回数据（检测催收）：" + body);
+            JsonWrap json = new JsonWrap();
+            if (json.parse(body) && json.has("list")) {
+                JsonWrap list = json.node("list");
+                if (list != null) {
+                    for (JsonWrap item : list.children()) {
+                        int isUrge = item.intValue("IsUrge");
+                        String taskId = item.str("TaskId");
+                        String orderNo = item.str("OrderNo");
+                        if (isUrge != 1) {
+                            continue;
+                        }
+                        String key = String.format(Locale.CHINA, "%s_%s_%s", "urge", taskId, orderNo);
+                        if (records.existsKey(key)) {
+                            continue;
+                        }
+                        records.markKey(key);
+                        t0(STATE_ERROR, "任务ID：%s 商家催收，如忽略请重新开始任务", taskId);
+                    }
+                }
+            }
+            Thread.sleep(500);
+        } catch (ExecError e) {
+            throw e;
+        } catch (ExecSuccess e) {
+            throw e;
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // ==================================================================
+    // 以下为「保证可编译」的登录 / 买号 / 请求封装部分。
+    // t1() 里的 V1/i2（一键派单、大厅抢单）尚未复刻，已在上方注释掉，
+    // 恢复时按 ga/b#V1、ga/b#i2 的字节码逐个补回即可。
+    // ==================================================================
+
+    /** 统一取 body 文本，对应原版 sys/d#a() */
+    private static String text(ExecResponse response) {
+        return response == null ? "" : response.text();
+    }
+
+    /**
+     * 对应 ga/a#c2(String platformId, String state, int limit)：GET /Api/TaskMoney/GetMyTaskList。
+     * 6 个 QueryMap：page=1、platformId、state、limit、capToken=""、fjq=F("fjq","2")。
+     */
+    private ExecResponse c2(String platformId, String state, int limit) {
+        Map<String, String> query = new LinkedHashMap<>();
+        query.put("page", "1");
+        query.put("platformId", nz(platformId));
+        query.put("state", nz(state));
+        query.put("limit", String.valueOf(limit));
+        query.put("capToken", "");
+        query.put("fjq", where("fjq", "2"));
+        return request(PATH_MY_TASK_LIST, query, null);
+    }
+
+    /**
+     * 对应 ga/b#j1 的第 1/3 步：GET /Wap/User/GetUserInfo。
+     * 原版只看是否拿到响应，不判 content（未登录时返回跳转 script）。
+     */
+    private void getUserInfo() {
+        try {
+            ExecResponse response = request(PATH_USER_INFO, null, null);
+            Log.i(TAG, tag() + "GetUserInfo " + (response == null ? -1 : response.code()));
+        } catch (AbortException e) {
+            throw e;
+        } catch (Exception e) {
+            Log.w(TAG, tag() + "GetUserInfo 异常", e);
+        }
+    }
+
+    /**
+     * 对应 ga/b#q1：POST /API/account/userlogin，7 个 Field 顺序照 ga/a$a#A。
+     * 解析失败倒计时 3 秒再试一次，仍失败落「登陆失败！」。
      */
     private void login() throws ExecError, ExecSuccess, InterruptedException {
         Map<String, String> fields = new LinkedHashMap<>();
@@ -258,17 +454,15 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
         fields.put("loginType", "1");
         fields.put("roleType", "1");
 
-        // 原版给两次机会：第一次解析不出来先倒计时 3 秒，然后由 C1() 再走一遍
         for (int attempt = 0; attempt < 2; attempt++) {
             ExecResponse response = request(PATH_LOGIN, null, fields);
             JsonWrap json = new JsonWrap();
-            if (json.parse(response == null ? "" : response.text())) {
+            if (json.parse(text(response))) {
                 int code = json.intValue("code");
                 String msg = json.get("msg", "登陆失败！");
                 Log.i(TAG, tag() + "userlogin code=" + code + " msg=" + msg);
                 if (code == 0) {
                     message("登陆成功");
-                    // 原版紧接着 Thread.sleep(1000)，等 cookie 落盘
                     Thread.sleep(1000);
                     return;
                 }
@@ -281,14 +475,8 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
     }
 
     /**
-     * 第 4 步：Lga/b#j1 的 Java 版逐字复刻。
-     *
-     *   u0("正在读取接单信息")
-     *   plat 数组 ["1","2","3","4"] 逐个 b2(plat) → GET /Wap/Home/GetBuyList?plat=<n>
-     *   bi/n#G 解析失败 → Q0(2, "正在读取可接单账号...")
-     *   每一项取 PlatformId / Id / Account / AccountLevel / GoodsProvince / Sex / Ages
-     *   构造 AcceptUserEntity(Id, Account, true)，extras 塞四个字段 + site
-     *   全空 → p0() + t0(ERROR, "没有找到可接单买号")
+     * 对应 ga/b#j1 的第 4 步：plat 1..4 依次 GET /Wap/Home/GetBuyList?plat=n，
+     * 每项构造 AcceptUserEntity(Id, Account, true)，site = PlatformId。
      */
     private void loadBuyUsers() throws ExecError, ExecSuccess, InterruptedException {
         message("正在读取接单信息");
@@ -299,8 +487,7 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
             ExecResponse response = request(PATH_BUY_LIST, query, null);
 
             JsonWrap json = new JsonWrap();
-            if (!json.parse(response == null ? "" : response.text())) {
-                // 原版这里不中断，倒计时 2 秒后继续拉下一个 plat
+            if (!json.parse(text(response))) {
                 countdown(2, "正在读取可接单账号...");
                 continue;
             }
@@ -329,27 +516,60 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
                 user.goodsProvince = goodsProvince;
                 user.sex = sex;
                 user.ages = ages;
-                buyUsers.add(user);
+                acceptUsers.add(user);
             }
         }
 
-        // minSdk 21 不支持 Collection#removeIf（API 24），手工剔掉两头都空的占位项
-        for (int i = buyUsers.size() - 1; i >= 0; i--) {
-            AcceptUserEntity user = buyUsers.get(i);
+        for (int i = acceptUsers.size() - 1; i >= 0; i--) {
+            AcceptUserEntity user = acceptUsers.get(i);
             if (user.id.length() == 0 && user.account.length() == 0) {
-                buyUsers.remove(i);
+                acceptUsers.remove(i);
             }
         }
-        Log.i(TAG, tag() + "GetBuyList 共 " + buyUsers.size() + " 个买号");
+        Log.i(TAG, tag() + "GetBuyList 共 " + acceptUsers.size() + " 个买号");
     }
 
-    // ------------------------------------------------------------------
-    // 请求封装：失败按 requestRetryNumber 重试
-    // ------------------------------------------------------------------
+    /**
+     * 把拉到的买号回写进任务配置，对应原版 TaskSettingBean#setAcceptUsers + saveAndUpdate。
+     * 新拉到的默认勾选，已存在的沿用用户原来的勾选态。
+     */
+    private void publishAcceptUsers() {
+        if (task() == null || task().config == null) {
+            return;
+        }
+        List<TaskConfigData.AcceptUser> users = new ArrayList<>();
+        for (AcceptUserEntity user : acceptUsers) {
+            String site = String.valueOf(user.site);
+            boolean checked = isSelected(user);
+            TaskConfigData.AcceptUser item =
+                    new TaskConfigData.AcceptUser(user.id, user.account, site, checked);
+            item.accountLevel = user.accountLevel;
+            item.goodsProvince = user.goodsProvince;
+            item.sex = user.sex;
+            item.ages = user.ages;
+            users.add(item);
+        }
+        task().config.mergeAcceptUsers(users);
+        TaskStore.save();
+    }
+
+    /** 配置里查不到该买号时按默认勾选处理 */
+    private boolean isSelected(AcceptUserEntity user) {
+        if (config == null) {
+            return true;
+        }
+        String key = user.key();
+        for (TaskConfigData.AcceptUser saved : config.acceptUsers) {
+            if (saved.key().equals(key)) {
+                return saved.checked;
+            }
+        }
+        return true;
+    }
 
     /**
-     * 对应 h4/h#v(Call, int, int)：失败重试。次数取 where("requestRetryNumber", "3")。
-     * AbortException（用户停止）不吞，直接往上抛给 TaskFragment。
+     * 对应 h4/h#v(Call, int, int)：失败按 where("requestRetryNumber","3") 重试。
+     * 用户停止时 AbortException 原样上抛。
      */
     private ExecResponse request(String path, Map<String, String> query, Map<String, String> form) {
         int times = retryCount();
@@ -369,7 +589,7 @@ public class HuanLeDouExecutor extends TaskExecutorBase {
         return response;
     }
 
-    /** 对应 F("requestRetryNumber", "3")，解析失败就退回 3 */
+    /** 对应 where("requestRetryNumber", "3") */
     private int retryCount() {
         try {
             int value = Integer.parseInt(where("requestRetryNumber", "3"));

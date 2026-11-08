@@ -107,7 +107,7 @@ public abstract class TaskExecutorBase {
         return task;
     }
 
-    /** 对应 h4/h#F(String, String)：先查 platformsetwhere，没有就回退到任务配置 */
+    /** 对应 h4/h#F(String, String)：先查 platformsetwhere 的 dataconfig，没有就回退 def */
     protected String where(String key, String def) {
         if (task == null) {
             return def;
@@ -116,10 +116,7 @@ public abstract class TaskExecutorBase {
         if ("runlog".equals(key)) {
             return w.runLog;
         }
-        if ("requestRetryNumber".equals(key)) {
-            return def;
-        }
-        return def;
+        return w.getData(key, def);
     }
 
     // ------------------------------------------------------------------
@@ -261,9 +258,14 @@ public abstract class TaskExecutorBase {
         t0(STATE_SUCCESS, msg, args);
     }
 
-    /** 对应 h4/h#W0(String, Object...)：原版是「绿字但不改状态」，这里按 message 处理 */
+    /**
+     * 对应 h4/h#W0(String, Object...)：Y0(true, ...) 的别名。
+     * 原版写着「绿字」，但 Y0 最终一定 throw Lj4/b（见 h4h.smali 4144~4148），
+     * 所以这里必须抛 ExecSuccess，不能只刷 message —— 否则主循环会继续跑，
+     * 与原版「接到单就结束本轮任务」的行为不一致。
+     */
     protected void warnMsg(String msg, Object... args) throws ExecError, ExecSuccess {
-        t0(STATE_RUN, msg, args);
+        successMsg(msg, args);
     }
 
     /**
@@ -318,6 +320,17 @@ public abstract class TaskExecutorBase {
         if (Thread.currentThread().isInterrupted()) {
             throw new AbortException();
         }
+    }
+
+    /** 原版主循环的 while 条件：state==RUN && !isInterrupted() */
+    protected boolean isRunning() {
+        return !stopped && task != null && task.state == STATE_RUN
+                && !Thread.currentThread().isInterrupted();
+    }
+
+    /** 对应 bi/g#E(true)：当前毫秒 */
+    protected long nowMillis() {
+        return System.currentTimeMillis();
     }
 
     private void checkAliveInterrupt() throws InterruptedException {

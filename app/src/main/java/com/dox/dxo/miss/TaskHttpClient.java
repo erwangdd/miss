@@ -302,6 +302,9 @@ public final class TaskHttpClient {
         try {
             response = client.newCall(request).execute();
             out.setCode(response.code());
+            for (String name : response.headers().names()) {
+                out.putHeader(name, response.header(name));
+            }
             ResponseBody body = response.body();
             out.setBytes(body == null ? new byte[0] : body.bytes());
         } catch (SocketException e) {
